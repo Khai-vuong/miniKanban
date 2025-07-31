@@ -3,10 +3,15 @@ import { router } from './router';
 import { RouterProvider } from 'react-router-dom';
 
 import { Toaster } from 'react-hot-toast';
+import { Provider } from 'react-redux';
+import { store } from './store/store';
+
 
 function AppContent() {
   return (
-    <RouterProvider router={router} />
+    <Provider store={store}>
+      <RouterProvider router={router} />
+    </Provider>
   );
 }
 
