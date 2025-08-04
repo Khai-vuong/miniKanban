@@ -6,7 +6,7 @@ export interface Task {
   tags: Tag[];
 
   description?: string;
-  dueDate?: Date;
+  dueDate?: string; // Changed from Date to string (ISO format)
   assignees: string[];
   status?: string;
   priority?: string;

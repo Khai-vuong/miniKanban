@@ -8,6 +8,8 @@ import { Keyboard, Plus } from "lucide-react";
 import TaskCreate from "./TaskCreate";
 import { useState } from "react";
 
+import { SortableContext } from "@dnd-kit/sortable";
+
 // export interface Column {
 //   id: string;
 //   order: number;
@@ -64,11 +66,13 @@ export default function ColumnComponent(props: ColumnProps) {
 
             {/* Task area - this is droppable for tasks */}
             <div ref={droppableRef} className="flex-1 min-h-[400px]">
-                <ul>
-                    {column.tasks.map(task => (
-                        <TaskComponent key={task.id} task={task} />
-                    ))}
-                </ul>
+                <SortableContext items={column.tasks.map(task => task.id)}>
+                    <ul>
+                        {column.tasks.map(task => (
+                            <TaskComponent key={task.id} task={task} />
+                        ))}
+                    </ul>
+                </SortableContext>
 
 
                 <div className="flex justify-center">

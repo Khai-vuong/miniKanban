@@ -2,13 +2,14 @@
 
 import type { Task } from "../types";
 import { useDraggable } from "@dnd-kit/core";
+import { useSortable } from "@dnd-kit/sortable";
 
 interface TaskProps {
     task: Task;
 }
 
 export default function TaskComponent({ task }: TaskProps) {
-    const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
+    const { attributes, listeners, setNodeRef, transform, isDragging } = useSortable({
         id: task.id,
     });
 

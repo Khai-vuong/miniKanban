@@ -7,7 +7,7 @@ export const Tasks: Task[] = [
     description: 'Create wireframes and UI for the login page.',
     status: 'Requested',
     tags: [Tags[0]],
-    dueDate: new Date('2024-07-01'),
+    dueDate: '2024-07-01T00:00:00.000Z',
     assignees: ['user_1', 'Kenny'],
   },
   {
@@ -16,7 +16,7 @@ export const Tasks: Task[] = [
     description: 'Set up backend authentication logic.',
     status: 'In Progress',
     tags: [Tags[1], Tags[2]],
-    dueDate: new Date('2024-07-05'),
+    dueDate: '2024-07-05T00:00:00.000Z',
     assignees: ['user_2', 'user_3'],
   },
   {
@@ -25,7 +25,7 @@ export const Tasks: Task[] = [
     description: 'Design and implement the initial database schema.',
     status: 'Done',
     tags: [Tags[2]],
-    dueDate: new Date('2024-06-28'),
+    dueDate: '2024-06-28T00:00:00.000Z',
     assignees: ['user_3'],
   },
   {
@@ -34,7 +34,7 @@ export const Tasks: Task[] = [
     description: 'Develop the main Kanban board interface.',
     status: 'Requested',
     tags: [Tags[0], Tags[3]],
-    dueDate: new Date('2024-07-10'),
+    dueDate: '2024-07-10T00:00:00.000Z',
     assignees: ['user_4'],
   },
   {
@@ -43,7 +43,7 @@ export const Tasks: Task[] = [
     description: 'Add unit tests for task management features.',
     status: 'In Progress',
     tags: [Tags[4]],
-    dueDate: new Date('2024-07-08'),
+    dueDate: '2024-07-08T00:00:00.000Z',
     assignees: ['user_5'],
   },
   {
@@ -52,7 +52,7 @@ export const Tasks: Task[] = [
     description: 'Connect frontend with backend API endpoints.',
     status: 'Requested',
     tags: [Tags[1]],
-    dueDate: new Date('2024-07-12'),
+    dueDate: '2024-07-12T00:00:00.000Z',
     assignees: ['user_6'],
   },
   {
@@ -61,7 +61,7 @@ export const Tasks: Task[] = [
     description: 'Resolve issues with moving tasks between columns.',
     status: 'In Progress',
     tags: [Tags[3]],
-    dueDate: new Date('2024-07-03'),
+    dueDate: '2024-07-03T00:00:00.000Z',
     assignees: ['user_7'],
   },
   {
@@ -70,7 +70,7 @@ export const Tasks: Task[] = [
     description: 'Document all API endpoints and usage.',
     status: 'Done',
     tags: [Tags[4]],
-    dueDate: new Date('2024-06-30'),
+    dueDate: '2024-06-30T00:00:00.000Z',
     assignees: ['user_8'],
   },
   {
@@ -79,7 +79,7 @@ export const Tasks: Task[] = [
     description: 'Deploy the latest build to the staging environment.',
     status: 'Review',
     tags: [Tags[2], Tags[4]],
-    dueDate: new Date('2024-07-15'),
+    dueDate: '2024-07-15T00:00:00.000Z',
     assignees: ['user_9'],
   },
 ];

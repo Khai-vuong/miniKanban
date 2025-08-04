@@ -7,7 +7,8 @@ import {
     PointerSensor,
     KeyboardSensor,
     closestCenter,
-    DragOverlay
+    DragOverlay,
+    type CollisionDetection
 } from "@dnd-kit/core";
 import {
     arrayMove,
@@ -20,8 +21,8 @@ import {
 import type { RootState } from "../store/store";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { setColumns, setTasks } from "../store/Slices/Board.slice";
-import { getTasks } from "../services/Task.service";
+import { setColumns } from "../store/Slices/Board.slice";
+
 import { getColumns } from "../services/Column.service";
 import ColumnComponent from "../components/Column";
 import { toast } from "react-hot-toast";
@@ -34,6 +35,28 @@ export default function BoardPage() {
     const board = useSelector((state: RootState) => state.board);
     const dispatch = useDispatch();
     const [activeId, setActiveId] = useState<string | null>(null);
+
+    // Custom collision detection that prioritizes columns when dragging columns
+    const customCollisionDetection: CollisionDetection = (args) => {
+        if (!activeId) return closestCenter(args);
+
+        const isColumnDrag = board.columns.some(col => col.id === activeId);
+
+        if (isColumnDrag) {
+            // When dragging columns, only consider column droppables
+            const columnDroppables = args.droppableContainers.filter(container =>
+                board.columns.some(col => col.id === container.id)
+            );
+
+            return closestCenter({
+                ...args,
+                droppableContainers: columnDroppables
+            });
+        }
+
+        // For tasks, use normal collision detection
+        return closestCenter(args);
+    };
 
     const sensors = useSensors(
         useSensor(PointerSensor),
@@ -65,67 +88,100 @@ export default function BoardPage() {
         const isColumnDrag = board.columns.some(col => col.id === active.id);
 
         if (isColumnDrag) {
-            // Handle column reordering
-            if (active.id !== over.id) {
+            // Handle column reordering - ensure we're dropping on another column
+            const targetColumnId = over.id as string;
+            const isDropOnColumn = board.columns.some(col => col.id === targetColumnId);
+
+            if (isDropOnColumn && active.id !== targetColumnId) {
                 const oldColIndex = board.columns.findIndex(col => col.id === active.id);
-                const newColIndex = board.columns.findIndex(col => col.id === over.id);
-                dispatch(setColumns(arrayMove(board.columns, oldColIndex, newColIndex)));
+                const newColIndex = board.columns.findIndex(col => col.id === targetColumnId);
+
+                if (oldColIndex !== -1 && newColIndex !== -1) {
+                    dispatch(setColumns(arrayMove(board.columns, oldColIndex, newColIndex)));
+                }
             }
         } else {
-            // Handle task movement between columns
             const activeTask = board.columns
                 .flatMap(col => col.tasks)
                 .find(task => task.id === active.id);
 
             if (activeTask) {
-
                 const sourceColumn = board.columns.find(col =>
                     col.tasks.some(task => task.id === active.id)
                 );
 
-                const targetColumn = board.columns.find(col => col.id === over.id);
+                const overId = over.id as string;
+                const isOverTask = overId.startsWith('task_');
 
-                if (sourceColumn && targetColumn) {
-                    if (sourceColumn.id === targetColumn.id) {
+                //Move task to another column action
+                if (!isOverTask) {
+                    const targetColumn = board.columns.find(col => col.id === over.id);
+
+                    if (sourceColumn && targetColumn) {
+                        console.log(`Moving task from ${sourceColumn.title} to ${targetColumn.title}`);
+                        if (sourceColumn.id === targetColumn.id) {
+                            return;
+                        }
+
+                        if (targetColumn.tasks.length === targetColumn.bandwidth) {
+                            toast.error(`Column "${targetColumn.title}" is at full capacity!`, {
+                                position: 'top-right',
+                            });
+                            return;
+                        }
+
+                        const updatedSourceColumn = {
+                            ...sourceColumn,
+                            tasks: sourceColumn.tasks.filter(task => task.id !== active.id)
+                        };
+
+                        const updatedTask = {
+                            ...activeTask,
+                            status: targetColumn.title
+                        };
+                        const updatedTargetColumn = {
+                            ...targetColumn,
+                            tasks: [...targetColumn.tasks, updatedTask]
+                        };
+
+                        const updatedColumns = board.columns.map(col => {
+                            if (col.id === sourceColumn.id) return updatedSourceColumn;
+                            if (col.id === targetColumn.id) return updatedTargetColumn;
+                            return col;
+                        });
+
+                        dispatch(setColumns(updatedColumns));
+                    }
+                    else {
+                        toast.error("Invalid source or target column");
                         return;
                     }
-
-                    if (targetColumn.tasks.length === targetColumn.bandwidth) {
-                        toast.error(`Column "${targetColumn.title}" is at full capacity!`);
-                        return;
-                    }
-
-                    const updatedSourceColumn = {
-                        ...sourceColumn,
-                        tasks: sourceColumn.tasks.filter(task => task.id !== active.id)
-                    };
-
-                    const updatedTask = {
-                        ...activeTask,
-                        status: targetColumn.title
-                    };
-                    const updatedTargetColumn = {
-                        ...targetColumn,
-                        tasks: [...targetColumn.tasks, updatedTask]
-                    };
-
-                    const updatedColumns = board.columns.map(col => {
-                        if (col.id === sourceColumn.id) return updatedSourceColumn;
-                        if (col.id === targetColumn.id) return updatedTargetColumn;
-                        return col;
-                    });
-
-                    dispatch(setColumns(updatedColumns));
                 }
                 else {
-                    toast.error("Invalid source or target column");
-                    return;
+                    // Handle task reordering within the same column
+
+
+                    if (!sourceColumn) return;
+
+                    const oldTaskIndex = sourceColumn.tasks.findIndex(task => task.id === active.id);
+                    const overTaskIndex = sourceColumn.tasks.findIndex(task => task.id === over.id);
+
+                    if (oldTaskIndex !== -1 && overTaskIndex !== -1 && oldTaskIndex !== overTaskIndex) {
+                        const updatedTasks = arrayMove(sourceColumn.tasks, oldTaskIndex, overTaskIndex);
+                        const updatedColumns = board.columns.map(col =>
+                            col.id === sourceColumn.id
+                                ? { ...col, tasks: updatedTasks }
+                                : col
+                        );
+                        dispatch(setColumns(updatedColumns));
+                    }
                 }
+
+
             }
         }
     }
 
-    // Helper function to get the active drag item: <Column | Task | null>
     const getActiveDragItem = () => {
         if (!activeId) return null;
 
@@ -170,7 +226,7 @@ export default function BoardPage() {
                 onDragStart={handleDragStart}
                 onDragEnd={handleDragEnd}
                 sensors={sensors}
-                collisionDetection={closestCenter}
+                collisionDetection={customCollisionDetection}
             >
                 <SortableContext
                     items={board.columns.map(column => column.id)}
