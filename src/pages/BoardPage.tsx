@@ -24,6 +24,7 @@ import { setColumns, setTasks } from "../store/Slices/Board.slice";
 import { getTasks } from "../services/Task.service";
 import { getColumns } from "../services/Column.service";
 import ColumnComponent from "../components/Column";
+import { toast } from "react-hot-toast";
 
 
 
@@ -77,29 +78,37 @@ export default function BoardPage() {
                 .find(task => task.id === active.id);
 
             if (activeTask) {
+
                 const sourceColumn = board.columns.find(col =>
                     col.tasks.some(task => task.id === active.id)
                 );
+
                 const targetColumn = board.columns.find(col => col.id === over.id);
 
-                if (sourceColumn && targetColumn && sourceColumn.id !== targetColumn.id) {
-                    // Remove task from source column
+                if (sourceColumn && targetColumn) {
+                    if (sourceColumn.id === targetColumn.id) {
+                        return;
+                    }
+
+                    if (targetColumn.tasks.length === targetColumn.bandwidth) {
+                        toast.error(`Column "${targetColumn.title}" is at full capacity!`);
+                        return;
+                    }
+
                     const updatedSourceColumn = {
                         ...sourceColumn,
                         tasks: sourceColumn.tasks.filter(task => task.id !== active.id)
                     };
 
-                    // Add task to target column with updated status
                     const updatedTask = {
                         ...activeTask,
-                        status: targetColumn.title // Update task status to match column
+                        status: targetColumn.title
                     };
                     const updatedTargetColumn = {
                         ...targetColumn,
                         tasks: [...targetColumn.tasks, updatedTask]
                     };
 
-                    // Update columns array
                     const updatedColumns = board.columns.map(col => {
                         if (col.id === sourceColumn.id) return updatedSourceColumn;
                         if (col.id === targetColumn.id) return updatedTargetColumn;
@@ -107,6 +116,10 @@ export default function BoardPage() {
                     });
 
                     dispatch(setColumns(updatedColumns));
+                }
+                else {
+                    toast.error("Invalid source or target column");
+                    return;
                 }
             }
         }

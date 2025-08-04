@@ -55,6 +55,11 @@ export default function ColumnComponent(props: ColumnProps) {
                         <Keyboard />
                     </div>
                 )}
+                <div className="flex items-center justify-end font-medium col-start-5 col-end-5">
+                    <p>{`${column.tasks.length}/${column.bandwidth || '∞'}`}</p>
+                </div>
+
+
             </div>
 
             {/* Task area - this is droppable for tasks */}
