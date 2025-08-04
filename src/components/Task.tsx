@@ -8,12 +8,13 @@ interface TaskProps {
 }
 
 export default function TaskComponent({ task }: TaskProps) {
-    const { attributes, listeners, setNodeRef, transform } = useDraggable({
+    const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
         id: task.id,
     });
 
     const style = {
         transform: `translate3d(${transform?.x || 0}px, ${transform?.y || 0}px, 0)`,
+        opacity: isDragging ? 0.5 : 1, // Make original semi-transparent during drag
     }
 
     return (

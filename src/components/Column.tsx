@@ -3,7 +3,10 @@ import { useDroppable } from "@dnd-kit/core";
 import { useSortable } from "@dnd-kit/sortable";
 import TaskComponent from "./Task";
 
-import { Keyboard } from "lucide-react";
+import { Button } from "./ui/button";
+import { Keyboard, Plus } from "lucide-react";
+import TaskCreate from "./TaskCreate";
+import { useState } from "react";
 
 // export interface Column {
 //   id: string;
@@ -19,6 +22,8 @@ type ColumnProps = {
 
 export default function ColumnComponent(props: ColumnProps) {
     const { column } = props;
+
+    const [isAddingTask, setIsAddingTask] = useState(false);
     const { attributes, listeners, setNodeRef: sortableRef, transform, transition, isDragging } = useSortable({
         id: column.id,
     });
@@ -29,12 +34,13 @@ export default function ColumnComponent(props: ColumnProps) {
 
     const style = {
         transform: `translate3d(${transform?.x || 0}px, ${transform?.y || 0}px, 0)`,
-        transition
+        transition,
+        opacity: isDragging ? 0.5 : 1, // Make original semi-transparent during drag
     }
 
     return (
         <div ref={sortableRef} {...attributes} style={style}
-            className={`bg-slate-300 shadow-md rounded-lg p-4 m-2 flex flex-col border-2 z-10
+            className={`bg-slate-300 shadow-md rounded-lg p-4 m-2 flex flex-col border-2 z-10 w-[300px]
                 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50
                 ${isOver ? 'border-green-500 bg-green-100' : 'border-gray-400'}
             `}
@@ -52,43 +58,26 @@ export default function ColumnComponent(props: ColumnProps) {
             </div>
 
             {/* Task area - this is droppable for tasks */}
-            <div ref={droppableRef} className="flex-1 min-h-[200px]">
+            <div ref={droppableRef} className="flex-1 min-h-[400px]">
                 <ul>
                     {column.tasks.map(task => (
                         <TaskComponent key={task.id} task={task} />
                     ))}
                 </ul>
+
+
+                <div className="flex justify-center">
+                    {isAddingTask ? (
+                        <TaskCreate onExit={() => setIsAddingTask(false)} columnId={column.id} />
+                    ) : (
+                        <Button variant="ghost" className="w-[250px] mt-2" onClick={() => setIsAddingTask(true)}>
+                            <Plus className="mr-2" />
+                            Add Task
+                        </Button>
+                    )}
+                </div>
+
             </div>
         </div>
     );
 }
-
-
-
-
-// export default function ColumnComponent(props: ColumnProps) {
-//     const { column } = props;
-//     const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
-//         id: column.id,
-//     });
-
-//     const style = {
-//         transform: `translate3d(${transform?.x || 0}px, ${transform?.y || 0}px, 0)`,
-//         transition
-//     }
-
-//     return (
-//         <div ref={setNodeRef} {...attributes} {...listeners} style={style}
-//             className="bg-slate-300 shadow-md rounded-lg p-4 m-2 flex flex-col border-2 border-gray-400
-//                        focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50
-//                        focus:border-blue-500 transition-all duration-200"
-//         >
-//             <h2 className="text-lg font-bold text-center border-b-2 p-4">{column.title}</h2>
-//             <ul>
-//                 {column.tasks.map(task => (
-//                     <TaskComponent key={task.id} task={task} />
-//                 ))}
-//             </ul>
-//         </div>
-//     );
-// }

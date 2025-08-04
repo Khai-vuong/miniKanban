@@ -25,3 +25,36 @@ export function updateTask(
     }, 1000);
   });
 }
+
+export function createTask(newTask: Partial<Task>): Promise<Task> {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      const skeletonTask: Task = {
+        id: `task_${tasks.length + 1}`,
+        title: '',
+        tags: [],
+        assignees: [],
+      };
+
+      if (newTask && newTask.title) {
+        const createdTask = { ...skeletonTask, ...newTask };
+        tasks.push(createdTask);
+        resolve(createdTask);
+      } else {
+        reject(new Error('Invalid task data'));
+      }
+    }, 1000);
+  });
+}
+
+// export interface Task {
+//   id: string;
+//   title: string;
+//   tags: Tag[];
+
+//   description?: string;
+//   dueDate?: Date;
+//   assignees: string[];
+//   status?: string;
+//   priority?: string;
+// }

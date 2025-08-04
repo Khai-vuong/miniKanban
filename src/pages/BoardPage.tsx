@@ -24,8 +24,6 @@ import { setColumns, setTasks } from "../store/Slices/Board.slice";
 import { getTasks } from "../services/Task.service";
 import { getColumns } from "../services/Column.service";
 import ColumnComponent from "../components/Column";
-import TaskComponent from "../components/Task";
-import type { Task } from "../types";
 
 
 
@@ -54,9 +52,6 @@ export default function BoardPage() {
         setActiveId(event.active.id as string);
     }
 
-    // function handleDragEnd(event: DragEndEvent) {
-    //     console.log("Drag ended:", event);
-    // }
     function handleDragEnd(event: DragEndEvent) {
         const { active, over } = event;
         console.log(`Active: ${active.id}, Over: ${over?.id}`);
@@ -117,7 +112,7 @@ export default function BoardPage() {
         }
     }
 
-    // Helper function to get the active drag item
+    // Helper function to get the active drag item: <Column | Task | null>
     const getActiveDragItem = () => {
         if (!activeId) return null;
 
@@ -127,17 +122,35 @@ export default function BoardPage() {
             .find(task => task.id === activeId);
 
         if (activeTask) {
-            return <TaskComponent task={activeTask} />;
+            return (
+                <div className="bg-white shadow-xl rounded-lg p-4 m-2 w-[250px] rotate-3 border-2 border-blue-300">
+                    <h3 className="text-lg font-semibold">{activeTask.title}</h3>
+                    <p className="text-sm text-gray-600">{activeTask.description}</p>
+                    <span className="text-xs text-gray-500">Status: {activeTask.status}</span>
+                </div>
+            );
         }
 
         // Check if it's a column
         const activeColumn = board.columns.find(col => col.id === activeId);
         if (activeColumn) {
-            return <ColumnComponent column={activeColumn} />;
+            return (
+                <div className="bg-slate-300 shadow-xl rounded-lg p-4 m-2 flex flex-col border-2 border-blue-500 w-[300px] h-[400px] rotate-1">
+                    <div className="border-b-2 p-4 text-center">
+                        <h2 className="text-lg font-bold">{activeColumn.title}</h2>
+                    </div>
+                    <div className="flex-1 overflow-hidden">
+                        <div className="text-sm text-gray-600 p-2">
+                            {activeColumn.tasks.length} task{activeColumn.tasks.length !== 1 ? 's' : ''}
+                        </div>
+                    </div>
+                </div>
+            );
         }
 
         return null;
-    }; return (
+    };
+    return (
         <div className="board-page">
             <h2 className="text-xl font-semibold mb-4">Board</h2>
             <DndContext
