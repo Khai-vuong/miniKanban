@@ -12,12 +12,13 @@ import type { Task } from "../types"
 import { use, useState } from "react"
 import toast from "react-hot-toast"
 
-import { TagInSelect } from "./Tag"
+import { TagInSelect } from "../utils/Tag"
 import { getUsers } from "../services/User.service"
 import { useDispatch, useSelector } from "react-redux"
 import type { RootState } from "../store/store"
 import { setTasks } from "../store/Slices/Board.slice"
 import { except } from "../utils/arrayUtils"
+import { MemberInSelect } from "../utils/ramdonUI"
 
 interface TaskPopupMenubarProps {
     task: Task
@@ -33,12 +34,18 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
 
     const addMember = (user: string) => {
         // task.assignees.push(user);
+        console.log(`The entire tasks board: ${JSON.stringify(tasks)}`);
+
         const updatedTasks = tasks.map((t) =>
             t.id === task.id ? { ...t, assignees: [...t.assignees, user] } : t
         );
+        console.log(`Updated tasks: ${JSON.stringify(updatedTasks)}`);
+
         dispatch(setTasks(updatedTasks));
         toast(`Member ${user} added to task "${task.title}"`);
     }
+
+    const addtag = (tag: any) => { }
 
     return (
         <Menubar className="border-none bg-transparent shadow-none p-0 text-sm">
@@ -129,12 +136,7 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
                     >
                         <div className="space-y-1">
                             {(except(allUsers, currentTask.assignees)).map((user, idx) => (
-                                <div className="flex items-center p-2" key={idx}
-                                    onClick={() => addMember(user)}
-                                >
-                                    <Circle color="cyan" size={16} />
-                                    <p className="ml-2">{user}</p>
-                                </div>
+                                <MemberInSelect key={idx} member={user} onClick={addMember} />
                             ))}
                         </div>
                     </div>

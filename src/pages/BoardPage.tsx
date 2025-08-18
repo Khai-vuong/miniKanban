@@ -11,13 +11,14 @@ import {
 import type { RootState } from "../store/store";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { setColumns, setAllUsers, setAllTags } from "../store/Slices/Board.slice";
+import { setColumns, setAllUsers, setAllTags, setTasks } from "../store/Slices/Board.slice";
 
 import { getColumns } from "../services/Column.service";
 import ColumnComponent from "../components/Column";
 import { useBoardDragAndDrop } from "../hooks/useBoardDragAndDrop.tsx";
 import { getUsers } from "../services/User.service.ts";
 import { getTags } from "../services/Tag.service.ts";
+import { getTasks } from "../services/Task.service.ts";
 
 
 
@@ -49,6 +50,11 @@ export default function BoardPage() {
         getTags()
             .then(tags => {
                 dispatch(setAllTags(tags));
+            });
+
+        getTasks()
+            .then(tasks => {
+                dispatch(setTasks(tasks));
             });
     }, []);
 

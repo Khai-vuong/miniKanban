@@ -1,25 +1,27 @@
 //https://www.youtube.com/watch?v=DVqVQwg_6_4&t=482s
 
 import type { Task } from "../types";
+import type { RootState } from "../store/store";
+import { useSelector } from "react-redux";
+
 import { useSortable } from "@dnd-kit/sortable";
 import {
     Dialog,
     DialogTrigger,
     DialogContent,
+    DialogTitle,
 } from "./ui/dialog";
 import TaskPopupMenubar from "./TaskPopupMenubar";
-import { TagInDisplay } from "./Tag";
-import { useSelector } from "react-redux";
-import type { RootState } from "../store/store";
+import { TagInDisplay } from "../utils/Tag";
 
 interface TaskProps {
-    task: Task;
+    task: Task; //-> Currently the only purpose is to get the task's id
 }
 
 function TaskCard({ task }: TaskProps) {
     return (
         <div>
-            <h3 className="text-lg font-semibold">{task.title}</h3>
+            <h3 className="text-2xl font-semibold">{task.title}</h3>
             <p className="text-sm text-gray-600">{task.description}</p>
             <span className="text-xs text-gray-500">Status: {task.status}</span>
         </div>
@@ -53,7 +55,10 @@ export default function TaskComponent({ task }: TaskProps) {
 
             <DialogContent style={{ width: "80vw", maxWidth: "80vw" }}>
                 <div>
-                    <TaskCard task={currentTask} />
+                    <DialogTitle>
+                        <TaskCard task={currentTask} />
+                    </DialogTitle>
+
                     <TaskPopupMenubar task={currentTask} />
 
                     {/* List of tags */}
