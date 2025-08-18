@@ -87,7 +87,11 @@ export function useBoardDragAndDrop() {
      * - KeyboardSensor: Enables keyboard-based drag operations for accessibility
      */
     const sensors = useSensors(
-        useSensor(PointerSensor),
+        useSensor(PointerSensor, {
+            activationConstraint: {
+                distance: 4,    // Require 4px movement
+            }
+        }),
         useSensor(KeyboardSensor, {
             coordinateGetter: sortableKeyboardCoordinates,
         })

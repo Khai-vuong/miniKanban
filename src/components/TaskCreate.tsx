@@ -65,11 +65,11 @@ export default function TaskCreate(props: TaskCreateProps) {
         <div className=" rounded-lg w-[250px]">
             <Textarea ref={titleInputRef} placeholder="Enter the title or a link" className="mb-2 bg-white" />
             <div className="flex justify-center">
-                <Button variant="ghost" className="w-[120px] mr-2" onClick={createNewTask}>
+                <Button variant="secondary" className="w-[120px] mr-2" onClick={createNewTask}>
                     <Plus className="mr-2" />
                     Add Task
                 </Button>
-                <Button variant="ghost" className="w-[120px]" onClick={props.onExit}>
+                <Button variant="outline" className="w-[120px]" onClick={props.onExit}>
                     Cancel
                 </Button>
             </div>

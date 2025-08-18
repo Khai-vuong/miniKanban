@@ -79,7 +79,7 @@ export default function ColumnComponent(props: ColumnProps) {
                     {isAddingTask ? (
                         <TaskCreate onExit={() => setIsAddingTask(false)} columnId={column.id} />
                     ) : (
-                        <Button variant="ghost" className="w-[250px] mt-2" onClick={() => setIsAddingTask(true)}>
+                        <Button variant="outline" className="w-[250px] mt-2" onClick={() => setIsAddingTask(true)}>
                             <Plus className="mr-2" />
                             Add Task
                         </Button>

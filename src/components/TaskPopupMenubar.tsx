@@ -1,0 +1,152 @@
+import {
+    Menubar,
+    MenubarContent,
+    MenubarMenu,
+    MenubarTrigger,
+} from "@/components/ui/menubar"
+
+import { Input, Button, Calendar } from "./ui"
+
+import { Plus, Clock, CheckCircle, Circle, UsersRound, MoveRight } from "lucide-react"
+import type { Task } from "../types"
+import { use, useState } from "react"
+import toast from "react-hot-toast"
+
+import { TagInSelect } from "./Tag"
+import { getUsers } from "../services/User.service"
+import { useDispatch, useSelector } from "react-redux"
+import type { RootState } from "../store/store"
+import { setTasks } from "../store/Slices/Board.slice"
+import { except } from "../utils/arrayUtils"
+
+interface TaskPopupMenubarProps {
+    task: Task
+}
+
+export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
+    const dispatch = useDispatch();
+    const [creatingTag, setCreatingTag] = useState(false);
+    const { allUsers, allTags, tasks } = useSelector((state: RootState) => state.board);
+
+    // Get the most up-to-date task from the store
+    const currentTask = tasks.find(t => t.id === task.id) || task;
+
+    const addMember = (user: string) => {
+        // task.assignees.push(user);
+        const updatedTasks = tasks.map((t) =>
+            t.id === task.id ? { ...t, assignees: [...t.assignees, user] } : t
+        );
+        dispatch(setTasks(updatedTasks));
+        toast(`Member ${user} added to task "${task.title}"`);
+    }
+
+    return (
+        <Menubar className="border-none bg-transparent shadow-none p-0 text-sm">
+            {/* Tag Menu */}
+            <MenubarMenu>
+                <MenubarTrigger className="border-none bg-transparent hover:bg-gray-100 px-2 py-0.5 rounded font-semibold">
+                    <Plus size={16} className="mr-1" />Tag
+                </MenubarTrigger>
+                <MenubarContent className="text-sm">
+                    <div>
+                        {creatingTag ? (<>
+                            <Button variant="default" size="sm" onClick={() => setCreatingTag(false)}>Cancel</Button>
+                        </>) :
+                            (<>
+                                <Input placeholder="Search for tag" className="text-sm font-semibold" />
+                                <div
+                                    className="mt-2 max-h-32 min-h-[80px] overflow-y-auto rounded-md p-2 bg-gray-50 border"
+                                    style={{
+                                        scrollbarWidth: 'thin',
+                                        scrollBehavior: 'smooth'
+                                    }}
+                                    onWheel={(e) => {
+                                        e.currentTarget.scrollTop += e.deltaY;
+                                    }}
+                                >
+                                    <div className="space-y-1">
+                                        {allTags.map((tag) => <TagInSelect key={tag.id} tag={tag} />)}
+                                    </div>
+                                    <Button variant={'outline'} size="sm" className="w-full mt-2 font-semibold" onClick={() => {
+                                        setCreatingTag(true);
+                                        toast('Creating a new tag...');
+                                    }}>
+                                        Create a new tag
+                                    </Button>
+                                </div>
+                            </>
+                            )}
+                    </div>
+                </MenubarContent>
+            </MenubarMenu>
+
+            {/* Due Date Menu */}
+            <MenubarMenu>
+                <MenubarTrigger className="border-none bg-transparent hover:bg-gray-100 px-2 py-0.5 rounded font-semibold">
+                    <Clock size={16} className="mr-1" />Due date
+                </MenubarTrigger>
+                <MenubarContent className="text-sm">
+                    <Calendar
+                        mode="single"
+                        selected={undefined}
+                        onSelect={(date) => {
+                            if (date) {
+                                toast(`Picked date: ${date.toLocaleDateString()}`);
+                            }
+                        }}
+                        className="w-full h-[200px] sm:h-[250px]"
+                    />
+                </MenubarContent>
+            </MenubarMenu>
+
+            {/* Sub tasks Menu */}
+            <MenubarMenu>
+                <MenubarTrigger className="border-none bg-transparent hover:bg-gray-100 px-2 py-0.5 rounded font-semibold">
+                    <CheckCircle className="mr-1" size={16} />Sub tasks
+                </MenubarTrigger>
+                <MenubarContent>
+
+                </MenubarContent>
+            </MenubarMenu>
+
+            {/* Members Menu */}
+            <MenubarMenu>
+                <MenubarTrigger className="border-none bg-transparent hover:bg-gray-100 px-2 py-0.5 rounded font-semibold">
+                    <UsersRound className="mr-1" size={16} />Members
+                </MenubarTrigger>
+                <MenubarContent>
+                    <p>Member</p>
+                    <Input placeholder="Search for member" className="text-sm font-semibold" />
+                    <div
+                        className="mt-2 max-h-32 min-h-[80px] overflow-y-auto rounded-md p-2 bg-gray-50 border"
+                        style={{
+                            scrollbarWidth: 'thin',
+                            scrollBehavior: 'smooth'
+                        }}
+                        onWheel={(e) => {
+                            e.currentTarget.scrollTop += e.deltaY;
+                        }}
+                    >
+                        <div className="space-y-1">
+                            {(except(allUsers, currentTask.assignees)).map((user, idx) => (
+                                <div className="flex items-center p-2" key={idx}
+                                    onClick={() => addMember(user)}
+                                >
+                                    <Circle color="cyan" size={16} />
+                                    <p className="ml-2">{user}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </MenubarContent>
+            </MenubarMenu>
+
+            {/* Move menu */}
+            <MenubarMenu>
+                <MenubarTrigger className="border-none bg-transparent hover:bg-gray-100 px-2 py-0.5 rounded font-semibold">
+                    <MoveRight className="mr-1" size={16} />Move
+                </MenubarTrigger>
+            </MenubarMenu>
+        </Menubar>
+    )
+}

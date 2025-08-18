@@ -26,6 +26,21 @@ const Tags: Tag[] = [
     name: 'In Progress',
     color: 'blue',
   },
+  {
+    id: 'tag_6',
+    name: 'Blocked',
+    color: 'purple',
+  },
+  {
+    id: 'tag_7',
+    name: 'Review',
+    color: 'teal',
+  },
+  {
+    id: 'tag_8',
+    name: 'Backlog',
+    color: 'gray',
+  },
 ];
 
 export default Tags;

@@ -1,15 +1,18 @@
 import { createSlice } from '@reduxjs/toolkit';
-import type { Column, Task } from '../../types';
+import type { Column, Tag, Task } from '../../types';
 
 interface BoardState {
   columns: Column[];
   tasks: Task[];
-  //Board info for extended version
-}
 
+  allUsers: string[];
+  allTags: Tag[];
+}
 const initialState: BoardState = {
   columns: [],
   tasks: [],
+  allUsers: [],
+  allTags: [],
 };
 
 const boardSlice = createSlice({
@@ -28,8 +31,29 @@ const boardSlice = createSlice({
     addTask: (state, action) => {
       state.tasks.push(action.payload);
     },
+    setAllUsers: (state, action) => {
+      state.allUsers = action.payload;
+    },
+    setAllTags: (state, action) => {
+      state.allTags = action.payload;
+    },
+    addUser: (state, action) => {
+      state.allUsers.push(action.payload);
+    },
+    addTag: (state, action) => {
+      state.allTags.push(action.payload);
+    },
   },
 });
 
-export const { setColumns, setTasks, addColumn, addTask } = boardSlice.actions;
+export const {
+  setColumns,
+  setTasks,
+  addColumn,
+  addTask,
+  setAllUsers,
+  setAllTags,
+  addUser,
+  addTag,
+} = boardSlice.actions;
 export const boardReducer = boardSlice.reducer;

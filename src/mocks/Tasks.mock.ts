@@ -1,14 +1,25 @@
 import type { Task } from '../types';
 import Tags from './Tags.mock';
+import { users } from './User.mock';
+
 export const Tasks: Task[] = [
   {
     id: 'task_1',
     title: 'Design login page',
     description: 'Create wireframes and UI for the login page.',
     status: 'Requested',
-    tags: [Tags[0]],
+    tags: [
+      Tags[0],
+      Tags[1],
+      Tags[2],
+      Tags[3],
+      Tags[4],
+      Tags[5],
+      Tags[6],
+      Tags[7],
+    ],
     dueDate: '2024-07-01T00:00:00.000Z',
-    assignees: ['user_1', 'Kenny'],
+    assignees: [users[0], users[1]],
   },
   {
     id: 'task_2',
@@ -17,7 +28,7 @@ export const Tasks: Task[] = [
     status: 'In Progress',
     tags: [Tags[1], Tags[2]],
     dueDate: '2024-07-05T00:00:00.000Z',
-    assignees: ['user_2', 'user_3'],
+    assignees: [users[2], users[3]],
   },
   {
     id: 'task_3',
@@ -26,7 +37,7 @@ export const Tasks: Task[] = [
     status: 'Done',
     tags: [Tags[2]],
     dueDate: '2024-06-28T00:00:00.000Z',
-    assignees: ['user_3'],
+    assignees: [users[3]],
   },
   {
     id: 'task_4',
@@ -35,7 +46,7 @@ export const Tasks: Task[] = [
     status: 'Requested',
     tags: [Tags[0], Tags[3]],
     dueDate: '2024-07-10T00:00:00.000Z',
-    assignees: ['user_4'],
+    assignees: [users[4]],
   },
   {
     id: 'task_5',
@@ -44,7 +55,7 @@ export const Tasks: Task[] = [
     status: 'In Progress',
     tags: [Tags[4]],
     dueDate: '2024-07-08T00:00:00.000Z',
-    assignees: ['user_5'],
+    assignees: [users[5]],
   },
   {
     id: 'task_6',
@@ -53,7 +64,7 @@ export const Tasks: Task[] = [
     status: 'Requested',
     tags: [Tags[1]],
     dueDate: '2024-07-12T00:00:00.000Z',
-    assignees: ['user_6'],
+    assignees: [users[6]],
   },
   {
     id: 'task_7',
@@ -62,7 +73,7 @@ export const Tasks: Task[] = [
     status: 'In Progress',
     tags: [Tags[3]],
     dueDate: '2024-07-03T00:00:00.000Z',
-    assignees: ['user_7'],
+    assignees: [users[7]],
   },
   {
     id: 'task_8',
@@ -71,7 +82,7 @@ export const Tasks: Task[] = [
     status: 'Done',
     tags: [Tags[4]],
     dueDate: '2024-06-30T00:00:00.000Z',
-    assignees: ['user_8'],
+    assignees: [users[8]],
   },
   {
     id: 'task_9',
@@ -80,6 +91,6 @@ export const Tasks: Task[] = [
     status: 'Review',
     tags: [Tags[2], Tags[4]],
     dueDate: '2024-07-15T00:00:00.000Z',
-    assignees: ['user_9'],
+    assignees: [users[9]],
   },
 ];

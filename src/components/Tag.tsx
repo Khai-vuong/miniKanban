@@ -1,0 +1,23 @@
+import { type Tag } from "../types";
+
+export function TagInDisplay({ tag }: { tag: Tag }) {
+    return (
+        <div
+            className="p-2 px-3 rounded hover:opacity-80 cursor-pointer transition-opacity inline max-w-[200px] text-sm"
+            style={{ backgroundColor: tag.color }}
+        >
+            {tag.name}
+        </div>
+    );
+}
+
+export function TagInSelect({ tag }: { tag: Tag }) {
+    return (
+        <div
+            className="p-2 px-3 rounded hover:opacity-80 cursor-pointer transition-opacity"
+            style={{ backgroundColor: tag.color }}
+        >
+            {tag.name}
+        </div>
+    );
+}
