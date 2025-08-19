@@ -1,7 +1,7 @@
 import FroalaEditor from 'react-froala-wysiwyg';
 import 'froala-editor/css/froala_style.min.css';
 import 'froala-editor/css/froala_editor.pkgd.min.css';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Button } from './ui';
 
 import toast from 'react-hot-toast';
@@ -25,9 +25,21 @@ export default function TextEditor({ task }: TextEditorProps) {
 
     const config = {
         placeholderText: 'Edit Your Content Here!',
-        charCounterCount: true
-    };
+        charCounterCount: true,
+        fileUpload: true,
+        fileAllowedTypes: ['*'],
+        fileMaxSize: 20 * 1024 * 1024,
+        toolbarButtons: ['bold', 'italic', 'underline', 'insertLink', 'attachFile', 'undo', 'redo'],
+        events: {
+            'file.beforeUpload': (files: any) => {
+                console.log('File selected:', files);
+                // Ngăn Froala gọi API thật
+                return false;
+            }
+        },
 
+        pluginEnabled: ['file', 'link', 'image']
+    };
     const handleSave = () => {
         if (model) {
             const newTasks = tasks.map(t => t.id === task.id ? { ...t, description: model } : t);

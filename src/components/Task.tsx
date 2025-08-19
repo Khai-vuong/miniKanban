@@ -3,7 +3,6 @@
 import type { Task } from "../types";
 import type { RootState } from "../store/store";
 import { useSelector } from "react-redux";
-import { useDispatch } from "react-redux";
 import { useSortable } from "@dnd-kit/sortable";
 import {
     Dialog,
@@ -17,8 +16,6 @@ import { TagInDisplay } from "../utils/Tag";
 import { simplifyDateString } from "../utils/dateUtils";
 
 import TextEditor from "./TextEditor";
-import { setTasks } from "../store/Slices/Board.slice";
-import toast from "react-hot-toast";
 
 
 interface TaskProps {
@@ -29,7 +26,10 @@ function TaskCard({ task }: TaskProps) {
     return (
         <div>
             <h3 className="text-2xl font-semibold">{task.title}</h3>
-            <p className="text-sm text-gray-600">{task.description}</p>
+            <div
+                className="text-sm text-gray-600"
+                dangerouslySetInnerHTML={{ __html: task.description || '' }}
+            />
             <span className="text-xs text-gray-500">Status: {task.status}</span>
         </div>
     )
@@ -37,7 +37,6 @@ function TaskCard({ task }: TaskProps) {
 
 export default function TaskComponent({ task }: TaskProps) {
     const { tasks } = useSelector((state: RootState) => state.board);
-    const dispatch = useDispatch();
     const currentTask = tasks.find(t => t.id === task.id) || task;
 
     const { attributes, listeners, setNodeRef, transform, isDragging } = useSortable({
@@ -103,7 +102,7 @@ export default function TaskComponent({ task }: TaskProps) {
                     <div className="flex flex-row flex-wrap gap-1 w-full overflow-x-auto rounded p-1 mt-2">
                         <span className="font-bold whitespace-pre">Due Date: </span>
                         {currentTask.dueDate ? (
-                            <span className="text-gray-600 text-md">{simplifyDateString(currentTask.dueDate)}</span>
+                            <span className="text-gray-600 text-md">{currentTask.dueDate}</span>
                         ) : (
                             <span className="text-gray-400 text-xs">None</span>
                         )}

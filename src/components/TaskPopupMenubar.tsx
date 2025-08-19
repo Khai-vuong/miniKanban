@@ -47,6 +47,29 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
         toast(`Tag "${tag.name}" added to task "${task.title}"`);
     }
 
+    const changeDueDate = (date: Date | undefined) => {
+        if (!date) return;
+
+        // Get the date components in local timezone to avoid timezone issues
+        const year = date.getFullYear();
+        const month = (date.getMonth() + 1).toString().padStart(2, '0'); // getMonth() is 0-indexed
+        const day = date.getDate().toString().padStart(2, '0');
+
+        // Format as DD-MM-YYYY to match your expected format
+        const formattedDate = `${day}-${month}-${year}`;
+
+        // Store as ISO string but use local date to avoid timezone shift
+        const localDate = new Date(year, date.getMonth(), date.getDate());
+        const isoDate = localDate.toISOString();
+
+        toast(`Due date changed to: ${formattedDate}`);
+
+        const updatedTasks = tasks.map((t) =>
+            t.id === task.id ? { ...t, dueDate: isoDate } : t
+        );
+        dispatch(setTasks(updatedTasks));
+    };
+
     const moveToNextColumn = () => {
         const currentColumnIndex = columns.findIndex(col => col.tasks.some(t => t.id == currentTask.id));
         let currentColumn = columns[currentColumnIndex];
@@ -72,8 +95,6 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
         const sourceTaskList = currentColumn.tasks.filter(t => t.id !== currentTask.id);
         const destTaskList = [...nextColumn.tasks, currentTask];
 
-        // currentColumn.tasks = sourceTaskList;
-        // nextColumn.tasks = destTaskList;
         currentColumn = { ...currentColumn, tasks: sourceTaskList }
         nextColumn = { ...nextColumn, tasks: destTaskList }
 
@@ -133,12 +154,8 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
                 <MenubarContent className="text-sm">
                     <Calendar
                         mode="single"
-                        selected={undefined}
-                        onSelect={(date) => {
-                            if (date) {
-                                toast(`Picked date: ${date.toLocaleDateString()}`);
-                            }
-                        }}
+                        selected={currentTask.dueDate ? new Date(currentTask.dueDate) : undefined}
+                        onSelect={(date) => changeDueDate(date)}
                         className="w-full h-[200px] sm:h-[250px]"
                     />
                 </MenubarContent>

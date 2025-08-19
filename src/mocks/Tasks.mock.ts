@@ -18,7 +18,7 @@ export const Tasks: Task[] = [
       Tags[6],
       Tags[7],
     ],
-    dueDate: '2024-07-01T00:00:00.000Z',
+    dueDate: '01-07-2024',
     assignees: [users[0], users[1]],
   },
   {
@@ -27,7 +27,7 @@ export const Tasks: Task[] = [
     description: 'Set up backend authentication logic.',
     status: 'In Progress',
     tags: [Tags[1], Tags[2]],
-    dueDate: '2024-07-05T00:00:00.000Z',
+    dueDate: '05-07-2024',
     assignees: [users[2], users[3]],
   },
   {
@@ -36,7 +36,7 @@ export const Tasks: Task[] = [
     description: 'Design and implement the initial database schema.',
     status: 'Done',
     tags: [Tags[2]],
-    dueDate: '2024-06-28T00:00:00.000Z',
+    dueDate: '28-06-2024',
     assignees: [users[3]],
   },
   {
@@ -45,7 +45,7 @@ export const Tasks: Task[] = [
     description: 'Develop the main Kanban board interface.',
     status: 'Requested',
     tags: [Tags[0], Tags[3]],
-    dueDate: '2024-07-10T00:00:00.000Z',
+    dueDate: '10-07-2024',
     assignees: [users[4]],
   },
   {
@@ -54,7 +54,7 @@ export const Tasks: Task[] = [
     description: 'Add unit tests for task management features.',
     status: 'In Progress',
     tags: [Tags[4]],
-    dueDate: '2024-07-08T00:00:00.000Z',
+    dueDate: '08-07-2024',
     assignees: [users[5]],
   },
   {
@@ -63,7 +63,7 @@ export const Tasks: Task[] = [
     description: 'Connect frontend with backend API endpoints.',
     status: 'Requested',
     tags: [Tags[1]],
-    dueDate: '2024-07-12T00:00:00.000Z',
+    dueDate: '12-07-2024',
     assignees: [users[6]],
   },
   {
@@ -72,7 +72,7 @@ export const Tasks: Task[] = [
     description: 'Resolve issues with moving tasks between columns.',
     status: 'In Progress',
     tags: [Tags[3]],
-    dueDate: '2024-07-03T00:00:00.000Z',
+    dueDate: '03-07-2024',
     assignees: [users[7]],
   },
   {
@@ -81,7 +81,7 @@ export const Tasks: Task[] = [
     description: 'Document all API endpoints and usage.',
     status: 'Done',
     tags: [Tags[4]],
-    dueDate: '2024-06-30T00:00:00.000Z',
+    dueDate: '30-06-2024',
     assignees: [users[8]],
   },
   {
@@ -90,7 +90,7 @@ export const Tasks: Task[] = [
     description: 'Deploy the latest build to the staging environment.',
     status: 'Review',
     tags: [Tags[2], Tags[4]],
-    dueDate: '2024-07-15T00:00:00.000Z',
+    dueDate: '15-07-2024',
     assignees: [users[9]],
   },
 ];
