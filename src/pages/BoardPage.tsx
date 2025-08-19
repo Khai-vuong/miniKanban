@@ -21,8 +21,6 @@ import { getTags } from "../services/Tag.service.ts";
 import { getTasks } from "../services/Task.service.ts";
 
 
-
-
 export default function BoardPage() {
 
     const board = useSelector((state: RootState) => state.board);

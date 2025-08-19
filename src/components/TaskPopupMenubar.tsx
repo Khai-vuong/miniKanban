@@ -7,16 +7,15 @@ import {
 
 import { Input, Button, Calendar } from "./ui"
 
-import { Plus, Clock, CheckCircle, Circle, UsersRound, MoveRight } from "lucide-react"
-import type { Task } from "../types"
-import { use, useState } from "react"
+import { Plus, Clock, UsersRound, MoveRight } from "lucide-react"
+import type { Tag, Task } from "../types"
+import { useState } from "react"
 import toast from "react-hot-toast"
 
 import { TagInSelect } from "../utils/Tag"
-import { getUsers } from "../services/User.service"
 import { useDispatch, useSelector } from "react-redux"
 import type { RootState } from "../store/store"
-import { setTasks } from "../store/Slices/Board.slice"
+import { setTasks, setColumns } from "../store/Slices/Board.slice"
 import { except } from "../utils/arrayUtils"
 import { MemberInSelect } from "../utils/ramdonUI"
 
@@ -27,25 +26,64 @@ interface TaskPopupMenubarProps {
 export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
     const dispatch = useDispatch();
     const [creatingTag, setCreatingTag] = useState(false);
-    const { allUsers, allTags, tasks } = useSelector((state: RootState) => state.board);
+    const { allUsers, allTags, tasks, columns } = useSelector((state: RootState) => state.board);
 
     // Get the most up-to-date task from the store
     const currentTask = tasks.find(t => t.id === task.id) || task;
 
     const addMember = (user: string) => {
-        // task.assignees.push(user);
-        console.log(`The entire tasks board: ${JSON.stringify(tasks)}`);
-
         const updatedTasks = tasks.map((t) =>
             t.id === task.id ? { ...t, assignees: [...t.assignees, user] } : t
         );
-        console.log(`Updated tasks: ${JSON.stringify(updatedTasks)}`);
-
         dispatch(setTasks(updatedTasks));
         toast(`Member ${user} added to task "${task.title}"`);
     }
 
-    const addtag = (tag: any) => { }
+    const addTag = (tag: Tag) => {
+        const updatedTasks = tasks.map((t) =>
+            t.id === task.id ? { ...t, tags: [...t.tags, tag] } : t
+        );
+        dispatch(setTasks(updatedTasks));
+        toast(`Tag "${tag.name}" added to task "${task.title}"`);
+    }
+
+    const moveToNextColumn = () => {
+        const currentColumnIndex = columns.findIndex(col => col.tasks.some(t => t.id == currentTask.id));
+        let currentColumn = columns[currentColumnIndex];
+        let nextColumn = columns[currentColumnIndex + 1];
+
+        if (!currentColumn) { toast.error('Something is REALLY wrong bro') }
+        if (!nextColumn) {
+            toast.error(`Task "${task.title}" is already in the last column.`, {
+                position: "top-right",
+                duration: 2000
+            });
+            return;
+        }
+
+        if (nextColumn.tasks.length === nextColumn.bandwidth) {
+            toast.error(`The next column ${nextColumn.title} is full.`, {
+                position: "top-right",
+                duration: 2000
+            });
+            return;
+        }
+
+        const sourceTaskList = currentColumn.tasks.filter(t => t.id !== currentTask.id);
+        const destTaskList = [...nextColumn.tasks, currentTask];
+
+        // currentColumn.tasks = sourceTaskList;
+        // nextColumn.tasks = destTaskList;
+        currentColumn = { ...currentColumn, tasks: sourceTaskList }
+        nextColumn = { ...nextColumn, tasks: destTaskList }
+
+        const newColumns = columns.map((col) => {
+            return col.id === currentColumn.id ? currentColumn : col.id === nextColumn.id ? nextColumn : col;
+        });
+
+        dispatch(setColumns(newColumns));
+        toast.success(`Task "${task.title}" moved to column "${nextColumn.title}"`);
+    }
 
     return (
         <Menubar className="border-none bg-transparent shadow-none p-0 text-sm">
@@ -72,7 +110,7 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
                                     }}
                                 >
                                     <div className="space-y-1">
-                                        {allTags.map((tag) => <TagInSelect key={tag.id} tag={tag} />)}
+                                        {except(allTags, currentTask.tags).map((tag) => <TagInSelect key={tag.id} tag={tag} onClick={() => addTag(tag)} />)}
                                     </div>
                                     <Button variant={'outline'} size="sm" className="w-full mt-2 font-semibold" onClick={() => {
                                         setCreatingTag(true);
@@ -106,16 +144,6 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
                 </MenubarContent>
             </MenubarMenu>
 
-            {/* Sub tasks Menu */}
-            <MenubarMenu>
-                <MenubarTrigger className="border-none bg-transparent hover:bg-gray-100 px-2 py-0.5 rounded font-semibold">
-                    <CheckCircle className="mr-1" size={16} />Sub tasks
-                </MenubarTrigger>
-                <MenubarContent>
-
-                </MenubarContent>
-            </MenubarMenu>
-
             {/* Members Menu */}
             <MenubarMenu>
                 <MenubarTrigger className="border-none bg-transparent hover:bg-gray-100 px-2 py-0.5 rounded font-semibold">
@@ -145,7 +173,8 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
 
             {/* Move menu */}
             <MenubarMenu>
-                <MenubarTrigger className="border-none bg-transparent hover:bg-gray-100 px-2 py-0.5 rounded font-semibold">
+                <MenubarTrigger className="border-none bg-transparent hover:bg-gray-100 px-2 py-0.5 rounded font-semibold"
+                    onClick={moveToNextColumn}>
                     <MoveRight className="mr-1" size={16} />Move
                 </MenubarTrigger>
             </MenubarMenu>

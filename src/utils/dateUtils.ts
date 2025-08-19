@@ -31,3 +31,19 @@ export function formatDateString(
 export function getCurrentDateString(): string {
   return new Date().toISOString();
 }
+
+/**
+ * Simplifies ISO date string to DD-MM-YYYY format
+ * @param isoDateString - ISO date string (e.g., "2024-07-15T00:00:00.000Z")
+ * @returns Simplified date string in DD-MM-YYYY format (e.g., "15-07-2024")
+ */
+export function simplifyDateString(isoDateString: string): string {
+  const date = new Date(isoDateString);
+
+  // Get day, month, year with leading zeros if needed
+  const day = date.getDate().toString().padStart(2, '0');
+  const month = (date.getMonth() + 1).toString().padStart(2, '0'); // +1 because getMonth() is 0-indexed
+  const year = date.getFullYear();
+
+  return `${day}-${month}-${year}`;
+}

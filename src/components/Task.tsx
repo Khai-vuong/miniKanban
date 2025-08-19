@@ -3,16 +3,23 @@
 import type { Task } from "../types";
 import type { RootState } from "../store/store";
 import { useSelector } from "react-redux";
-
+import { useDispatch } from "react-redux";
 import { useSortable } from "@dnd-kit/sortable";
 import {
     Dialog,
     DialogTrigger,
     DialogContent,
     DialogTitle,
+    DialogDescription
 } from "./ui/dialog";
 import TaskPopupMenubar from "./TaskPopupMenubar";
 import { TagInDisplay } from "../utils/Tag";
+import { simplifyDateString } from "../utils/dateUtils";
+
+import TextEditor from "./TextEditor";
+import { setTasks } from "../store/Slices/Board.slice";
+import toast from "react-hot-toast";
+
 
 interface TaskProps {
     task: Task; //-> Currently the only purpose is to get the task's id
@@ -30,7 +37,7 @@ function TaskCard({ task }: TaskProps) {
 
 export default function TaskComponent({ task }: TaskProps) {
     const { tasks } = useSelector((state: RootState) => state.board);
-    // Get the most up-to-date task from the store
+    const dispatch = useDispatch();
     const currentTask = tasks.find(t => t.id === task.id) || task;
 
     const { attributes, listeners, setNodeRef, transform, isDragging } = useSortable({
@@ -49,16 +56,21 @@ export default function TaskComponent({ task }: TaskProps) {
                     ref={setNodeRef} {...attributes} {...listeners} style={style}
                     className="bg-white shadow-md rounded-lg p-4 m-2 w-[250px] cursor-pointer hover:shadow-lg transition-shadow"
                 >
-                    <TaskCard task={task} />
+                    <TaskCard task={currentTask} />
                 </div>
             </DialogTrigger>
 
-            <DialogContent style={{ width: "80vw", maxWidth: "80vw" }}>
-                <div>
+            <DialogContent style={{ width: "80vw", maxWidth: "80vw", backgroundColor: "#fc6358", padding: 0 }}>
+                <div className="px-8 py-4">
                     <DialogTitle>
-                        <TaskCard task={currentTask} />
+                        <h3 className="text-2xl font-semibold">{task.title}</h3>
                     </DialogTitle>
+                    <DialogDescription className="font-bold text-gray-700 mt-2">
+                        Status: {task.status}
+                    </DialogDescription>
+                </div>
 
+                <div className="bg-white w-full px-8 py-4">
                     <TaskPopupMenubar task={currentTask} />
 
                     {/* List of tags */}
@@ -86,6 +98,18 @@ export default function TaskComponent({ task }: TaskProps) {
                             <span className="text-gray-400 text-xs">None</span>
                         )}
                     </div>
+
+                    {/* Due Date */}
+                    <div className="flex flex-row flex-wrap gap-1 w-full overflow-x-auto rounded p-1 mt-2">
+                        <span className="font-bold whitespace-pre">Due Date: </span>
+                        {currentTask.dueDate ? (
+                            <span className="text-gray-600 text-md">{simplifyDateString(currentTask.dueDate)}</span>
+                        ) : (
+                            <span className="text-gray-400 text-xs">None</span>
+                        )}
+                    </div>
+
+                    <TextEditor task={currentTask} />
                 </div>
             </DialogContent>
         </Dialog>
