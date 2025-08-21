@@ -15,9 +15,12 @@ import toast from "react-hot-toast"
 import { TagInSelect } from "../utils/Tag"
 import { useDispatch, useSelector } from "react-redux"
 import type { RootState } from "../store/store"
-import { setTasks, setColumns } from "../store/Slices/Board.slice"
+import { setTasks, setColumns, setAllTags } from "../store/Slices/Board.slice"
 import { except } from "../utils/arrayUtils"
 import { MemberInSelect } from "../utils/ramdonUI"
+
+import { HexColorPicker } from "react-colorful";
+
 
 interface TaskPopupMenubarProps {
     task: Task
@@ -25,11 +28,16 @@ interface TaskPopupMenubarProps {
 
 export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
     const dispatch = useDispatch();
-    const [creatingTag, setCreatingTag] = useState(false);
     const { allUsers, allTags, tasks, columns } = useSelector((state: RootState) => state.board);
 
     // Get the most up-to-date task from the store
     const currentTask = tasks.find(t => t.id === task.id) || task;
+
+    //Create new tag states
+    const [creatingTag, setCreatingTag] = useState(false);
+    const [newTagColor, setNewTagColor] = useState<string>("#207bd7");
+    const [newTagTitle, setNewTagTitle] = useState<string>("");
+
 
     const addMember = (user: string) => {
         const updatedTasks = tasks.map((t) =>
@@ -106,6 +114,20 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
         toast.success(`Task "${task.title}" moved to column "${nextColumn.title}"`);
     }
 
+    const createNewTag = () => {
+        const newTag: Tag = {
+            id: allTags.length.toString(),
+            name: newTagTitle,
+            color: newTagColor
+        }
+
+        const updatedAllTags = [...allTags, newTag];
+        dispatch(setAllTags(updatedAllTags));
+        toast.success(`Tag "${newTag.name}" created successfully!`);
+
+        setCreatingTag(false);
+    }
+
     return (
         <Menubar className="border-none bg-transparent shadow-none p-0 text-sm">
             {/* Tag Menu */}
@@ -115,10 +137,29 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
                 </MenubarTrigger>
                 <MenubarContent className="text-sm">
                     <div>
-                        {creatingTag ? (<>
-                            <Button variant="default" size="sm" onClick={() => setCreatingTag(false)}>Cancel</Button>
-                        </>) :
-                            (<>
+                        {creatingTag ? (
+                            <>
+                                <div className="flex items-center gap-2 font-semibold p-1">
+                                    <span>Task title:</span>
+                                    <Input
+                                        placeholder="Title goes here!"
+                                        className="flex-1"
+                                        value={newTagTitle}
+                                        onChange={e => setNewTagTitle(e.target.value)}
+                                        required
+                                    />
+                                </div>
+                                <div className="flex justify-center p-3">
+                                    <HexColorPicker color={newTagColor} onChange={setNewTagColor} />
+                                </div>
+                                <div className="flex flex-row-reverse gap-2 p-1">
+                                    <Button variant="outline" size="sm" className="border-2 border-black" onClick={() => setCreatingTag(false)}>Cancel</Button>
+                                    <Button variant="default" size="sm" onClick={createNewTag}>Create</Button>
+                                </div>
+                            </>
+
+                        ) : (
+                            <>
                                 <Input placeholder="Search for tag" className="text-sm font-semibold" />
                                 <div
                                     className="mt-2 max-h-32 min-h-[80px] overflow-y-auto rounded-md p-2 bg-gray-50 border"
@@ -141,13 +182,13 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
                                     </Button>
                                 </div>
                             </>
-                            )}
+                        )}
                     </div>
                 </MenubarContent>
-            </MenubarMenu>
+            </MenubarMenu >
 
             {/* Due Date Menu */}
-            <MenubarMenu>
+            < MenubarMenu >
                 <MenubarTrigger className="border-none bg-transparent hover:bg-gray-100 px-2 py-0.5 rounded font-semibold">
                     <Clock size={16} className="mr-1" />Due date
                 </MenubarTrigger>
@@ -159,10 +200,10 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
                         className="w-full h-[200px] sm:h-[250px]"
                     />
                 </MenubarContent>
-            </MenubarMenu>
+            </MenubarMenu >
 
             {/* Members Menu */}
-            <MenubarMenu>
+            < MenubarMenu >
                 <MenubarTrigger className="border-none bg-transparent hover:bg-gray-100 px-2 py-0.5 rounded font-semibold">
                     <UsersRound className="mr-1" size={16} />Members
                 </MenubarTrigger>
@@ -186,15 +227,15 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
                         </div>
                     </div>
                 </MenubarContent>
-            </MenubarMenu>
+            </MenubarMenu >
 
             {/* Move menu */}
-            <MenubarMenu>
+            < MenubarMenu >
                 <MenubarTrigger className="border-none bg-transparent hover:bg-gray-100 px-2 py-0.5 rounded font-semibold"
                     onClick={moveToNextColumn}>
                     <MoveRight className="mr-1" size={16} />Move
                 </MenubarTrigger>
-            </MenubarMenu>
-        </Menubar>
+            </MenubarMenu >
+        </Menubar >
     )
 }

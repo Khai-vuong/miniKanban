@@ -4,42 +4,42 @@ const Tags: Tag[] = [
   {
     id: 'tag_1',
     name: 'Urgent',
-    color: 'red',
+    color: '#ffb3b3', // more vibrant light red
   },
   {
     id: 'tag_2',
     name: 'Important',
-    color: 'orange',
+    color: '#ffc582', // more vibrant light orange
   },
   {
     id: 'tag_3',
     name: 'Optional',
-    color: 'yellow',
+    color: '#ffeb85', // more vibrant light yellow
   },
   {
     id: 'tag_4',
     name: 'Completed',
-    color: 'green',
+    color: '#90e4a4', // more vibrant light green
   },
   {
     id: 'tag_5',
     name: 'In Progress',
-    color: 'blue',
+    color: '#87ceeb', // more vibrant light blue
   },
   {
     id: 'tag_6',
     name: 'Blocked',
-    color: 'purple',
+    color: '#d8b3ff', // more vibrant light purple
   },
   {
     id: 'tag_7',
     name: 'Review',
-    color: 'teal',
+    color: '#7dd3fc', // more vibrant light teal
   },
   {
     id: 'tag_8',
     name: 'Backlog',
-    color: 'gray',
+    color: '#d1d5db', // slightly more vibrant light gray
   },
 ];
 

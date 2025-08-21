@@ -1,7 +1,7 @@
 import { Tasks as t } from '../mocks/Tasks.mock';
 import type { Task } from '../types';
 
-const tasks = t;
+let tasks = t;
 
 export function getTasks(): Promise<Task[]> {
   return new Promise(resolve => {
@@ -26,7 +26,8 @@ export function updateTask(
   });
 }
 
-export function createTask(newTask: Partial<Task>): Promise<Task> {
+// **Create Task**
+export async function createTask(newTask: Partial<Task>): Promise<Task> {
   return new Promise((resolve, reject) => {
     setTimeout(() => {
       const skeletonTask: Task = {
@@ -38,7 +39,10 @@ export function createTask(newTask: Partial<Task>): Promise<Task> {
 
       if (newTask && newTask.title) {
         const createdTask = { ...skeletonTask, ...newTask };
-        tasks.push(createdTask);
+
+        const newTasks = [...tasks, createdTask];
+
+        tasks = newTasks;
         resolve(createdTask);
       } else {
         reject(new Error('Invalid task data'));

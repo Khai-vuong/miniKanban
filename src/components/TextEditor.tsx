@@ -1,6 +1,8 @@
 import FroalaEditor from 'react-froala-wysiwyg';
 import 'froala-editor/css/froala_style.min.css';
 import 'froala-editor/css/froala_editor.pkgd.min.css';
+import 'froala-editor/js/plugins.pkgd.min.js';
+
 import { useState } from 'react';
 import { Button } from './ui';
 
@@ -29,12 +31,27 @@ export default function TextEditor({ task }: TextEditorProps) {
         fileUpload: true,
         fileAllowedTypes: ['*'],
         fileMaxSize: 20 * 1024 * 1024,
-        toolbarButtons: ['bold', 'italic', 'underline', 'insertLink', 'attachFile', 'undo', 'redo'],
+        toolbarButtons: [
+            'bold', 'italic', 'underline',
+            '|',
+            'insertLink', 'insertFile', // 👈 thêm nút insertFile
+            'undo', 'redo'
+        ],
         events: {
-            'file.beforeUpload': (files: any) => {
-                console.log('File selected:', files);
-                // Ngăn Froala gọi API thật
-                return false;
+            'file.beforeUpload': function (this: any, files: File[]) {
+                if (files.length) {
+                    const file = files[0];
+                    const url = URL.createObjectURL(file); // tạo blob url
+                    this.file.insert(url, file.name, { text: file.name });
+                    // 👆 chèn vào editor như một link download
+                }
+                return false; // ngăn Froala gọi server
+            },
+            'file.uploaded': (response: any) => {
+                console.log('file uploaded!', response);
+            },
+            'file.error': (error: any) => {
+                console.error('upload error', error);
             }
         },
 

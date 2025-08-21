@@ -3,7 +3,7 @@ import { Textarea, Button } from "./ui";
 import { useRef } from "react";
 import toast from "react-hot-toast";
 import { useDispatch } from "react-redux";
-import { setColumns } from "../store/Slices/Board.slice";
+import { setColumns, setTasks } from "../store/Slices/Board.slice";
 import { useSelector } from "react-redux";
 import type { RootState } from "../store/store";
 import { createTask } from "../services/Task.service";
@@ -33,21 +33,25 @@ export default function TaskCreate(props: TaskCreateProps) {
         }
 
         try {
-            const loadingToast = toast.loading("Creating task...");
+            const loadingToastId = toast.loading("Creating task...");
 
-            const newTask = await createTask({
+            createTask({
                 title: taskTitle,
                 status: columnId,
-            });
+            })
+                .then((newTask) => {
+                    const newTaskList = [...board.tasks, newTask];
+                    dispatch(setTasks(newTaskList));
 
-            toast.dismiss(loadingToast);
+                    const updatedColumns = board.columns.map(column => {
+                        return column.id === columnId ? { ...column, tasks: [...column.tasks, newTask] } : column;
+                    });
 
-            const updatedColumns = board.columns.map(column => {
-                return column.id === columnId ? { ...column, tasks: [...column.tasks, newTask] } : column;
-            });
+                    dispatch(setColumns(updatedColumns));
 
-            dispatch(setColumns(updatedColumns));
+                });
 
+            toast.dismiss(loadingToastId);
             toast.success(`Task "${taskTitle}" created successfully!`);
 
             titleInputRef.current!.value = '';

@@ -28,6 +28,7 @@
     "froala-editor": "^4.6.0",
     "lucide-react": "^0.534.0",
     "react": "^19.1.0",
+    "react-colorful": "^5.6.1",
     "react-day-picker": "^9.8.1",
     "react-dom": "^19.1.0",
     "react-froala-wysiwyg": "^4.6.0",

@@ -62,7 +62,7 @@ export default function TaskComponent({ task }: TaskProps) {
             <DialogContent style={{ width: "80vw", maxWidth: "80vw", backgroundColor: "#fc6358", padding: 0 }}>
                 <div className="px-8 py-4">
                     <DialogTitle>
-                        <h3 className="text-2xl font-semibold">{task.title}</h3>
+                        <p className="text-2xl font-semibold">{task.title}</p>
                     </DialogTitle>
                     <DialogDescription className="font-bold text-gray-700 mt-2">
                         Status: {task.status}
@@ -73,17 +73,19 @@ export default function TaskComponent({ task }: TaskProps) {
                     <TaskPopupMenubar task={currentTask} />
 
                     {/* List of tags */}
-                    <div className="flex flex-row flex-wrap gap-1 w-full overflow-x-auto rounded p-1 mt-4">
+                    <div className="flex flex-row flex-wrap gap-1 w-full overflow-x-auto rounded p-1 mt-4 items-center">
                         <span className="font-bold whitespace-pre">Tags: </span>
                         {currentTask.tags.length > 0 ? (
                             currentTask.tags.map((tag) => (
                                 <TagInDisplay key={tag.id} tag={tag} />
                             ))
-                        ) : null}
+                        ) : (
+                            <span className="text-gray-400 text-xs">None</span>
+                        )}
                     </div>
 
                     {/* List of assignees */}
-                    <div className="flex flex-row flex-wrap gap-1 w-full overflow-x-auto rounded p-1 mt-2">
+                    <div className="flex flex-row flex-wrap gap-1 w-full overflow-x-auto rounded p-1 mt-2 items-center">
                         <span className="font-bold whitespace-pre">Assignees: </span>
                         {currentTask.assignees.length > 0 ? (
                             currentTask.assignees.map((assignee, idx) => (
@@ -99,10 +101,10 @@ export default function TaskComponent({ task }: TaskProps) {
                     </div>
 
                     {/* Due Date */}
-                    <div className="flex flex-row flex-wrap gap-1 w-full overflow-x-auto rounded p-1 mt-2">
+                    <div className="flex flex-row flex-wrap gap-1 w-full overflow-x-auto rounded p-1 mt-2 items-center">
                         <span className="font-bold whitespace-pre">Due Date: </span>
                         {currentTask.dueDate ? (
-                            <span className="text-gray-600 text-md">{currentTask.dueDate}</span>
+                            <span className="text-gray-600 text-md">{simplifyDateString(currentTask.dueDate)}</span>
                         ) : (
                             <span className="text-gray-400 text-xs">None</span>
                         )}
