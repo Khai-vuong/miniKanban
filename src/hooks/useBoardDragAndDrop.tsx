@@ -213,7 +213,7 @@ export function useBoardDragAndDrop() {
      * @logic
      * 1. Find the dragged task in the board data
      * 2. Identify the source column containing the task
-     * 3. Determine if dropping onto a task (reorder) or column (move)
+     * 3. Determine if dropping onto a task (reorder or move to target's column) or dropping on a column (move)
      * 4. Delegate to appropriate handler function
      */
     function handleTaskDrag(active: any, over: any) {
@@ -231,9 +231,27 @@ export function useBoardDragAndDrop() {
         const isOverTask = overId.startsWith('task_');
 
         if (!isOverTask) {
+            // Dropping on a column directly
             handleTaskMoveToColumn(activeTask, sourceColumn as Column, over);
         } else {
-            handleTaskReorder(activeTask, sourceColumn as Column, over);
+            // Dropping on another task - check if they're in different columns
+            const overTask = board.columns
+                .flatMap(col => col.tasks)
+                .find(task => task.id === overId);
+
+            if (!overTask) return;
+
+            const targetColumn = board.columns.find(col =>
+                col.tasks.some(task => task.id === overId)
+            );
+
+            if (sourceColumn?.id !== targetColumn?.id) {
+                // Tasks are in different columns - move to target column
+                handleTaskMoveToColumn(activeTask, sourceColumn as Column, { id: targetColumn?.id });
+            } else {
+                // Tasks are in same column - reorder within column
+                handleTaskReorder(activeTask, sourceColumn as Column, over);
+            }
         }
     }
 
