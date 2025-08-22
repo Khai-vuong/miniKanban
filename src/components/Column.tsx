@@ -85,7 +85,6 @@ export default function ColumnComponent(props: ColumnProps) {
                         </Button>
                     )}
                 </div>
-
             </div>
         </div>
     );

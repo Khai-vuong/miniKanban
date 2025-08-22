@@ -15,6 +15,7 @@ import { setColumns, setAllUsers, setAllTags, setTasks } from "../store/Slices/B
 
 import { getColumns } from "../services/Column.service";
 import ColumnComponent from "../components/Column";
+import ColumnPlaceholder from "../components/ColumnPlaceholder";
 import { useBoardDragAndDrop } from "../hooks/useBoardDragAndDrop.tsx";
 import { getUsers } from "../services/User.service.ts";
 import { getTags } from "../services/Tag.service.ts";
@@ -73,6 +74,7 @@ export default function BoardPage() {
                         {board.columns.map(column => (
                             <ColumnComponent key={column.id} column={column} />
                         ))}
+                        <ColumnPlaceholder />
                     </div>
                 </SortableContext>
 

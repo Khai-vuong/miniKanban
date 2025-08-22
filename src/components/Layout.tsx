@@ -23,7 +23,7 @@ export function Layout() {
 
     return (
         <div className="flex flex-col h-screen">
-            <header className="grid grid-cols-10 grid-rows-1 w-screen bg-red-200 p-4 items-center">
+            <header className="grid grid-cols-10 grid-rows-1 w-screen bg-red-400 p-4 items-center">
                 <p className="col-start-1 text-2xl font-bold">Mini Kanban</p>
                 <div className="col-start-3 col-end-8 flex flex-row">
                     <Input
