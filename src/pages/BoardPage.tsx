@@ -21,6 +21,30 @@ import { getUsers } from "../services/User.service.ts";
 import { getTags } from "../services/Tag.service.ts";
 import { getTasks } from "../services/Task.service.ts";
 
+import { Menubar, MenubarMenu, MenubarTrigger, MenubarContent } from "@radix-ui/react-menubar";
+import { ChevronDown } from "lucide-react";
+
+function BoardSetting() {
+    return (
+        <Menubar className="m-4">
+            <MenubarMenu>
+                <MenubarTrigger className="flex">Your Board! <ChevronDown /></MenubarTrigger>
+                <MenubarContent
+                    className="z-[9999] border-2 rounded-md shadow-lg bg-white
+                              data-[state=open]:animate-in data-[state=closed]:animate-out
+                              data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0
+                              data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95
+                              data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2
+                              duration-200 ease-out"
+                >
+                    <div className="h-[40vh] w-[15vw] bg-amber-300 p-4">
+                        No content yet!
+                    </div>
+                </MenubarContent>
+            </MenubarMenu>
+        </Menubar>
+    )
+}
 
 export default function BoardPage() {
 
@@ -59,7 +83,6 @@ export default function BoardPage() {
 
     return (
         <div className="board-page">
-            <h2 className="text-xl font-semibold mb-4">Board</h2>
             <DndContext
                 onDragStart={handleDragStart}
                 onDragEnd={handleDragEnd}
@@ -70,7 +93,10 @@ export default function BoardPage() {
                     items={board.columns.map(column => column.id)}
                     strategy={horizontalListSortingStrategy}
                 >
-                    <div className="flex flex-row">
+                    <BoardSetting />
+
+                    <div className="flex flex-row w-[100vw] overflow-x-auto overflow-y-hidden p-4 min-h-[600px]">
+
                         {board.columns.map(column => (
                             <ColumnComponent key={column.id} column={column} />
                         ))}
