@@ -90,7 +90,7 @@ export default function TaskComponent({ task }: TaskProps) {
                         {currentTask.assignees.length > 0 ? (
                             currentTask.assignees.map((assignee, idx) => (
                                 <span key={idx}
-                                    className="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-medium"
+                                    className="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-medium hover:cursor-pointer"
                                 >
                                     {assignee}
                                 </span>
@@ -104,7 +104,7 @@ export default function TaskComponent({ task }: TaskProps) {
                     <div className="flex flex-row flex-wrap gap-1 w-full overflow-x-auto rounded p-1 mt-2 items-center">
                         <span className="font-bold whitespace-pre">Due Date: </span>
                         {currentTask.dueDate ? (
-                            <span className="text-gray-600 text-md">{simplifyDateString(currentTask.dueDate)}</span>
+                            <span className="text-gray-600 text-md">{currentTask.dueDate}</span>
                         ) : (
                             <span className="text-gray-400 text-xs">None</span>
                         )}

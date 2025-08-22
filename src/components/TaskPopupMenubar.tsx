@@ -38,6 +38,9 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
     const [newTagColor, setNewTagColor] = useState<string>("#207bd7");
     const [newTagTitle, setNewTagTitle] = useState<string>("");
 
+    const [searchTagName, setSearchTagName] = useState<string>("");
+    const [searchMemberName, setSearchMemberName] = useState<string>("");
+
 
     const addMember = (user: string) => {
         const updatedTasks = tasks.map((t) =>
@@ -66,14 +69,10 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
         // Format as DD-MM-YYYY to match your expected format
         const formattedDate = `${day}-${month}-${year}`;
 
-        // Store as ISO string but use local date to avoid timezone shift
-        const localDate = new Date(year, date.getMonth(), date.getDate());
-        const isoDate = localDate.toISOString();
-
         toast(`Due date changed to: ${formattedDate}`);
 
         const updatedTasks = tasks.map((t) =>
-            t.id === task.id ? { ...t, dueDate: isoDate } : t
+            t.id === task.id ? { ...t, dueDate: formattedDate } : t
         );
         dispatch(setTasks(updatedTasks));
     };
@@ -149,8 +148,9 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
                                         required
                                     />
                                 </div>
-                                <div className="flex justify-center p-3">
+                                <div className="flex justify-center p-3 gap-2">
                                     <HexColorPicker color={newTagColor} onChange={setNewTagColor} />
+                                    <div className="w-6 h-6 mt-2" style={{ backgroundColor: newTagColor, color: newTagColor }}></div>
                                 </div>
                                 <div className="flex flex-row-reverse gap-2 p-1">
                                     <Button variant="outline" size="sm" className="border-2 border-black" onClick={() => setCreatingTag(false)}>Cancel</Button>
@@ -160,7 +160,11 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
 
                         ) : (
                             <>
-                                <Input placeholder="Search for tag" className="text-sm font-semibold" />
+                                <Input
+                                    placeholder="Search for tag"
+                                    className="text-sm font-semibold"
+                                    onChange={(e) => setSearchTagName(e.target.value)}
+                                />
                                 <div
                                     className="mt-2 max-h-32 min-h-[80px] overflow-y-auto rounded-md p-2 bg-gray-50 border"
                                     style={{
@@ -172,7 +176,9 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
                                     }}
                                 >
                                     <div className="space-y-1">
-                                        {except(allTags, currentTask.tags).map((tag) => <TagInSelect key={tag.id} tag={tag} onClick={() => addTag(tag)} />)}
+                                        {except(allTags, currentTask.tags)
+                                            .filter(tag => tag.name.toLowerCase().includes(searchTagName.toLowerCase()))
+                                            .map(tag => <TagInSelect key={tag.id} tag={tag} onClick={() => addTag(tag)} />)}
                                     </div>
                                     <Button variant={'outline'} size="sm" className="w-full mt-2 font-semibold" onClick={() => {
                                         setCreatingTag(true);
@@ -209,7 +215,11 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
                 </MenubarTrigger>
                 <MenubarContent>
                     <p>Member</p>
-                    <Input placeholder="Search for member" className="text-sm font-semibold" />
+                    <Input
+                        placeholder="Search for member"
+                        className="text-sm font-semibold"
+                        onChange={(e) => setSearchMemberName(e.target.value)}
+                    />
                     <div
                         className="mt-2 max-h-32 min-h-[80px] overflow-y-auto rounded-md p-2 bg-gray-50 border"
                         style={{
@@ -221,9 +231,11 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
                         }}
                     >
                         <div className="space-y-1">
-                            {(except(allUsers, currentTask.assignees)).map((user, idx) => (
-                                <MemberInSelect key={idx} member={user} onClick={addMember} />
-                            ))}
+                            {(
+                                except(allUsers, currentTask.assignees)
+                                    .filter(user => user.toLowerCase().includes(searchMemberName.toLowerCase()))
+                                    .map((user, idx) => (<MemberInSelect key={idx} member={user} onClick={addMember} />))
+                            )}
                         </div>
                     </div>
                 </MenubarContent>

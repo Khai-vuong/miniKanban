@@ -84,7 +84,7 @@ export default function TextEditor({ task }: TextEditorProps) {
                     variant="outline"
                     onClick={handleCancel}
                 >
-                    Cancel
+                    Cancel editting
                 </Button>
                 <Button
                     variant="default"
