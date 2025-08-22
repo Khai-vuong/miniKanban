@@ -10,4 +10,6 @@ export interface Task {
   assignees: string[];
   status?: string;
   priority?: string;
+
+  color?: string;
 }

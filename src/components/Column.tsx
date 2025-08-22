@@ -1,4 +1,4 @@
-import type { Column, Task } from "../types"
+import type { Column } from "../types"
 import { useDroppable } from "@dnd-kit/core";
 import { useSortable } from "@dnd-kit/sortable";
 import TaskComponent from "./Task";

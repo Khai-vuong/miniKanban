@@ -7,7 +7,7 @@ import {
 
 import { Input, Button, Calendar } from "./ui"
 
-import { Plus, Clock, UsersRound, MoveRight } from "lucide-react"
+import { Plus, Clock, UsersRound, MoveRight, Paintbrush } from "lucide-react"
 import type { Tag, Task } from "../types"
 import { useState } from "react"
 import toast from "react-hot-toast"
@@ -34,9 +34,11 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
     const currentTask = tasks.find(t => t.id === task.id) || task;
 
     //Create new tag states
-    const [creatingTag, setCreatingTag] = useState(false);
+    const [isCreatingTag, setisCreatingTag] = useState(false);
     const [newTagColor, setNewTagColor] = useState<string>("#207bd7");
     const [newTagTitle, setNewTagTitle] = useState<string>("");
+
+    const [newCoverColor, setNewCoverColor] = useState<string>(task.color ?? "#ffffff");
 
     const [searchTagName, setSearchTagName] = useState<string>("");
     const [searchMemberName, setSearchMemberName] = useState<string>("");
@@ -124,7 +126,16 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
         dispatch(setAllTags(updatedAllTags));
         toast.success(`Tag "${newTag.name}" created successfully!`);
 
-        setCreatingTag(false);
+        setisCreatingTag(false);
+    }
+
+    const changeCoverColor = (color: string) => {
+        setNewCoverColor(color);
+
+        const updatedTasks = tasks.map((t) =>
+            t.id === task.id ? { ...t, color } : t
+        );
+        dispatch(setTasks(updatedTasks));
     }
 
     return (
@@ -136,7 +147,7 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
                 </MenubarTrigger>
                 <MenubarContent className="text-sm">
                     <div>
-                        {creatingTag ? (
+                        {isCreatingTag ? (
                             <>
                                 <div className="flex items-center gap-2 font-semibold p-1">
                                     <span>Task title:</span>
@@ -153,7 +164,7 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
                                     <div className="w-6 h-6 mt-2" style={{ backgroundColor: newTagColor, color: newTagColor }}></div>
                                 </div>
                                 <div className="flex flex-row-reverse gap-2 p-1">
-                                    <Button variant="outline" size="sm" className="border-2 border-black" onClick={() => setCreatingTag(false)}>Cancel</Button>
+                                    <Button variant="outline" size="sm" className="border-2 border-black" onClick={() => setisCreatingTag(false)}>Cancel</Button>
                                     <Button variant="default" size="sm" onClick={createNewTag}>Create</Button>
                                 </div>
                             </>
@@ -181,7 +192,7 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
                                             .map(tag => <TagInSelect key={tag.id} tag={tag} onClick={() => addTag(tag)} />)}
                                     </div>
                                     <Button variant={'outline'} size="sm" className="w-full mt-2 font-semibold" onClick={() => {
-                                        setCreatingTag(true);
+                                        setisCreatingTag(true);
                                         toast('Creating a new tag...');
                                     }}>
                                         Create a new tag
@@ -240,6 +251,15 @@ export default function TaskPopupMenubar({ task }: TaskPopupMenubarProps) {
                     </div>
                 </MenubarContent>
             </MenubarMenu >
+
+            <MenubarMenu>
+                <MenubarTrigger>
+                    <Paintbrush className="mr-1" size={16} />Cover color
+                </MenubarTrigger>
+                <MenubarContent>
+                    <HexColorPicker color={newCoverColor} onChange={(color) => changeCoverColor(color)} />
+                </MenubarContent>
+            </MenubarMenu>
 
             {/* Move menu */}
             < MenubarMenu >

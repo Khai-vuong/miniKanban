@@ -13,7 +13,6 @@ import {
 } from "./ui/dialog";
 import TaskPopupMenubar from "./TaskPopupMenubar";
 import { TagInDisplay } from "../utils/Tag";
-import { simplifyDateString } from "../utils/dateUtils";
 
 import TextEditor from "./TextEditor";
 
@@ -25,12 +24,18 @@ interface TaskProps {
 function TaskCard({ task }: TaskProps) {
     return (
         <div>
-            <h3 className="text-2xl font-semibold">{task.title}</h3>
+            <div style={{ backgroundColor: task.color }} className="p-4 rounded-lg">
+                <h3 className="text-2xl font-semibold">
+                    {task.title}
+                </h3>
+            </div>
             <div
-                className="text-sm text-gray-600"
+                className="text-sm text-gray-600 mt-2 px-4"
                 dangerouslySetInnerHTML={{ __html: task.description || '' }}
             />
-            <span className="text-xs text-gray-500">Status: {task.status}</span>
+            <div className="text-xs text-gray-500 p-4">Status: {task.status}</div>
+
+
         </div>
     )
 }
@@ -52,14 +57,18 @@ export default function TaskComponent({ task }: TaskProps) {
         <Dialog>
             <DialogTrigger asChild>
                 <div
-                    ref={setNodeRef} {...attributes} {...listeners} style={style}
-                    className="bg-white shadow-md rounded-lg p-4 m-2 w-[250px] cursor-pointer hover:shadow-lg transition-shadow"
+                    ref={setNodeRef} {...attributes} {...listeners}
+                    style={{
+                        ...style,
+                        backgroundColor: '#ffffff'
+                    }}
+                    className="shadow-md rounded-lg m-2 w-[250px] cursor-pointer hover:shadow-lg transition-shadow"
                 >
                     <TaskCard task={currentTask} />
                 </div>
             </DialogTrigger>
 
-            <DialogContent style={{ width: "80vw", maxWidth: "80vw", backgroundColor: "#fc6358", padding: 0 }}>
+            <DialogContent style={{ width: "80vw", maxWidth: "80vw", backgroundColor: currentTask.color || '#ffffff', padding: 0 }}>
                 <div className="px-8 py-4">
                     <DialogTitle>
                         <p className="text-2xl font-semibold">{task.title}</p>
