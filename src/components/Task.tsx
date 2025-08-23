@@ -62,7 +62,7 @@ export default function TaskComponent({ task }: TaskProps) {
                         ...style,
                         backgroundColor: '#ffffff'
                     }}
-                    className="shadow-md rounded-lg m-2 w-[250px] cursor-pointer hover:shadow-lg transition-shadow"
+                    className="shadow-md rounded-lg m-2 w-[15vw] cursor-pointer hover:shadow-lg transition-shadow"
                 >
                     <TaskCard task={currentTask} />
                 </div>

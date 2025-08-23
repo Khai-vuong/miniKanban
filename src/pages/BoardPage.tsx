@@ -26,7 +26,7 @@ import { ChevronDown } from "lucide-react";
 
 function BoardSetting() {
     return (
-        <Menubar className="m-4">
+        <Menubar className="m-4 mr-0">
             <MenubarMenu>
                 <MenubarTrigger className="flex">Your Board! <ChevronDown /></MenubarTrigger>
                 <MenubarContent
@@ -95,7 +95,7 @@ export default function BoardPage() {
                 >
                     <BoardSetting />
 
-                    <div className="flex flex-row w-[100vw] overflow-x-auto overflow-y-hidden p-4 min-h-[600px]">
+                    <div className="flex flex-row w-[100vw] overflow-x-auto overflow-y-hidden p-4 pr-0 min-h-[600px]">
 
                         {board.columns.map(column => (
                             <ColumnComponent key={column.id} column={column} />
