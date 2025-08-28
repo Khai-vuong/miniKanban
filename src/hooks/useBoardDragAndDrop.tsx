@@ -29,7 +29,7 @@ import {
 import { toast } from "react-hot-toast";
 
 import type { RootState } from "../store/store";
-import { setColumns } from "../store/Slices/Board.slice";
+import { setColumns, setTasks } from "../store/Slices/Board.slice";
 import { TaskDragOverlay, ColumnDragOverlay } from "../components/DragOverlays";
 import type { Column } from '../types';
 
@@ -316,7 +316,10 @@ export function useBoardDragAndDrop() {
             return col;
         });
 
+        const updatedTasks = board.tasks.map(task => task.id === updatedTask.id ? updatedTask : task);
+
         dispatch(setColumns(updatedColumns));
+        dispatch(setTasks(updatedTasks));
     }
 
     /**
